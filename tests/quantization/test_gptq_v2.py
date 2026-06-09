@@ -4,8 +4,8 @@
 
 Run `pytest tests/quantization/test_gptq_v2.py --forked`.
 
-Note: 2/3-bit GPTQ models are no longer supported after the consolidation
-to Marlin kernels. Only 4/8-bit symmetric GPTQ models are supported.
+Note: 3-bit GPTQ models are no longer supported after the consolidation
+to Marlin kernels. Only 2/4/8-bit symmetric GPTQ models are supported.
 """
 
 import pytest
@@ -17,14 +17,13 @@ from vllm.model_executor.layers.quantization.auto_gptq import AutoGPTQLinearMeth
 
 # A dummy small model quantized by GPTQModel, stored in GPTQ v2 format
 # Note: This is a 2-bit model which is no longer supported with Marlin kernels
-MODELS = ["XXXXyu/Qwen3-1.7B-w2g64-gptq_v2"]
+MODELS = ["torotoki/TinyLlama-1.1B-Chat-v1.0-GPTQ-2bit"]
 
 # Generate multiple sequences for testing, because an 1.7B 2-bit model
 # cannot always generate normal texts.
 N_SEQ = 5
 
 
-@pytest.mark.skip(reason="2-bit GPTQ is no longer supported after Marlin consolidation")
 @pytest.mark.parametrize("model_id", MODELS)
 def test_model_load(vllm_runner, model_id, monkeypatch):
     # `LLM.apply_model` requires pickling a function.
@@ -44,7 +43,6 @@ def test_model_load(vllm_runner, model_id, monkeypatch):
         llm.apply_model(check_model)
 
 
-@pytest.mark.skip(reason="2-bit GPTQ is no longer supported after Marlin consolidation")
 @pytest.mark.parametrize("model_id", MODELS)
 def test_model_inference(vllm_runner, model_id):
     # Prepare prompt to test the model's generation result.

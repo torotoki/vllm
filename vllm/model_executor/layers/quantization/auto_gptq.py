@@ -45,7 +45,6 @@ from vllm.model_executor.layers.quantization.utils.marlin_utils import (
     get_marlin_input_dtype,
     marlin_make_workspace_new,
     marlin_repeat_scales_on_all_ranks,
-    verify_marlin_supported,
 )
 from vllm.model_executor.layers.quantization.utils.quant_utils import (
     QuantKey,
@@ -93,10 +92,14 @@ def get_moe_quant_method(
 
 
 class AutoGPTQConfig(QuantizationConfig):
-    """Config class for AutoGPTQ quantization using Marlin kernels."""
+    """
+    Config class for AutoGPTQ quantization using appropriate kernels
+    (e.g., Marlin).
+    """
 
     # (num_bits, is_sym) -> quant_type
     TYPE_MAP = {
+        (2, True): scalar_types.uint2b2,
         (4, True): scalar_types.uint4b8,
         (8, True): scalar_types.uint8b128,
     }
@@ -300,7 +303,9 @@ class AutoGPTQConfig(QuantizationConfig):
 
 
 class AutoGPTQLinearMethod(LinearMethodBase):
-    """Linear method for AutoGPTQ using Marlin kernels.
+    """
+    Linear method for AutoGPTQ that automatically selects appropriate kernels
+    (e.g., Marlin).
 
     Args:
         quant_config: The AutoGPTQ quantization config.
@@ -312,12 +317,6 @@ class AutoGPTQLinearMethod(LinearMethodBase):
         self.quant_config = quant_config
         self.input_dtype = None
         self.quant_type = self.quant_config.quant_type
-
-        # Verify supported on platform.
-        verify_marlin_supported(
-            quant_type=self.quant_config.quant_type,
-            group_size=self.quant_config.group_size,
-        )
 
     def create_weights(
         self,
